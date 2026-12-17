@@ -85,8 +85,10 @@ def check_password(pw: str, stored: str) -> bool:
 class UserStore:
     def __init__(self, database_url: Optional[str] = None, pepper: str = "") -> None:
         url = database_url or "sqlite:///users.db"
-        if url.startswith("postgres://"):          # SQLAlchemy bu eski öneki tanımaz
-            url = "postgresql://" + url[len("postgres://"):]
+        # Postgres adreslerini psycopg (3) sürücüsüne yönlendir; Python 3.14'te psycopg2 yok
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                url = "postgresql+psycopg://" + url[len(prefix):]
         self.engine: Engine = create_engine(url, pool_pre_ping=True)
         self.pepper = pepper
         with self.engine.begin() as c:
