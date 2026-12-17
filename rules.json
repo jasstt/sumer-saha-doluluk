@@ -84,7 +84,26 @@
       "indoor_hall_rules_apply": false
     },
     "multi_purpose_court": {
-      "display_name": "Multi-Purpose Basketball-Volleyball-Tennis Court",
+      "display_name": "Basketball-Volleyball Court (Basketbol-Voleybol Kortu - Ana Alan)",
+      "location": "Sümer Campus (Main Area)",
+      "reservation_required": true,
+      "session_duration_minutes": 90,
+      "allowed_start_times": [
+        "08:30",
+        "10:00",
+        "11:30",
+        "13:00",
+        "14:30",
+        "16:00",
+        "17:30",
+        "19:00",
+        "20:30"
+      ],
+      "final_session_end_time": "22:00",
+      "indoor_hall_rules_apply": false
+    },
+    "tennis_court": {
+      "display_name": "Tennis Court (Tenis Kortu - Ana Alan)",
       "location": "Sümer Campus (Main Area)",
       "reservation_required": true,
       "session_duration_minutes": 90,
@@ -213,7 +232,7 @@
     "facilities": [
       "football_pitch",
       "multi_purpose_court",
-      "dorm_tennis_court"
+      "tennis_court"
     ],
     "message": "Ekim ve Nisan aylarında turnuva maçları oynandığı için sahaların 17:30, 19:00 ve 20:30 seansları rezervasyona kapalıdır. Bu aylarda daha erken bir seans seçebilirsiniz."
   }

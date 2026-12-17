@@ -71,7 +71,7 @@ with st.sidebar:
         "15 Nisan 2027 saat 19:00'da halı saha boş mu?",
     ]
     for q in sample_questions:
-        if st.button(q, use_container_width=True):
+        if st.button(q, width="stretch"):
             st.session_state["pending_prompt"] = q
 
     st.divider()
@@ -154,7 +154,7 @@ with tab_occ:
         st.dataframe(
             pd.DataFrame(table),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "Doluluk": st.column_config.ProgressColumn(
                     "Doluluk", min_value=0.0, max_value=1.0, format="percent",

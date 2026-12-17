@@ -52,6 +52,14 @@ def test_fitness_not_closed_in_tournament_month():
     assert r["status"] == "PERMITTED"
 
 
+def test_tennis_is_its_own_court():
+    assert _fallback_extract("yarın tenis kortu dolu mu?", TODAY)["facility"] == "tennis_court"
+    assert _fallback_extract("yurttaki tenis kortu", TODAY)["facility"] == "dorm_tennis_court"
+    assert _fallback_extract("masa tenisi oynayabilir miyim", TODAY)["facility"] == "table_tennis"
+    assert _fallback_extract("yurttaki masa tenisi masası", TODAY)["facility"] == "table_tennis"
+    assert _fallback_extract("voleybol kortu", TODAY)["facility"] == "multi_purpose_court"
+
+
 def test_date_outside_forecast():
     occ = fc.lookup("fitness_center", "2028-01-01", None)
     assert occ["status"] == "NO_FORECAST"

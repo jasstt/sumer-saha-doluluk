@@ -16,13 +16,13 @@ FACILITY_MAP = {
     "fitness_center": "fitness",
     "football_pitch": "futbol",
     "multi_purpose_court": "basvol",
-    "dorm_tennis_court": "tenis",
+    "tennis_court": "tenis",
 }
 DISPLAY = {
     "fitness": "Fitness Merkezi",
     "futbol": "Futbol (halı saha)",
     "basvol": "Basketbol / Voleybol ortak saha",
-    "tenis": "Tenis kortu",
+    "tenis": "Tenis kortu (ana alan)",
 }
 PERIOD_TR = {"lecture": "ders dönemi", "exam": "final haftası", "break": "ara tatil",
              "holiday": "resmî tatil", "summer_school": "yaz okulu", "summer": "yaz tatili"}

@@ -38,7 +38,7 @@ def create_gemini_client(api_key: str | None) -> Any:
 
 # --- 1. Resmi Bilgi Tabanı (AGU Sümer Campus Sports Facilities Knowledge Base) ---
 KNOWLEDGE_CHUNKS: List[Dict[str, str]] = [
-    {"article": "Section 1 (Envanter & İletişim)", "text": "Sümer Kampüsü Ana Alan: 1 Fitness Spor Merkezi, 1 halı saha (football pitch), 1 çok amaçlı basketbol-voleybol-tenis kortu. Ana Hizmet Binası ve Ortak Alanlar: 1 badminton alanı, 2 bilardo masası, 5 masa tenisi masası. Öğrenci Yurtları: 1 basketbol sahası, 1 tenis kortu, 1 açık halı saha, açık masa tenisi masaları. Resmi rezervasyon portalı: booked.agu.edu.tr | Resmi e-posta: spor@agu.edu.tr."},
+    {"article": "Section 1 (Envanter & İletişim)", "text": "Sümer Kampüsü Ana Alan: 1 Fitness Spor Merkezi, 1 halı saha (football pitch), 1 basketbol-voleybol ortak kortu (bir seansta yalnızca biri), 1 tenis kortu. Ana Hizmet Binası ve Ortak Alanlar: 1 badminton alanı, 2 bilardo masası, 5 masa tenisi masası. Öğrenci Yurtları: 1 basketbol sahası, 1 tenis kortu, 1 açık halı saha, açık masa tenisi masaları. Resmi rezervasyon portalı: booked.agu.edu.tr | Resmi e-posta: spor@agu.edu.tr."},
     {"article": "Section 2 (Fitness Seansları)", "text": "Rezervasyonlar booked.agu.edu.tr üzerinden yapılır. Fitness Merkezi seans süresi sabit 1 saat 30 dakika (90 dakika) olup yalnızca şu başlangıç saatleri seçilebilir: 10:00, 11:30, 13:00, 14:30, 16:00 ve 17:30 (son seans 17:30-19:00)."},
     {"article": "Section 2 (Futbol, Voleybol, Basketbol, Tenis Seansları)", "text": "Futbol (halı saha), voleybol, basketbol ve tenis sahalarının randevu saatleri 08:30, 10:00, 11:30, 13:00, 14:30, 16:00, 17:30, 19:00 ve 20:30 olup her seans sabit 90 dakika sürer (son seans 20:30-22:00)."},
     {"article": "Section 3 - Article 1", "text": "Salona girerken mutlaka galoş giyiniz."},
@@ -58,7 +58,7 @@ KNOWLEDGE_CHUNKS: List[Dict[str, str]] = [
     {"article": "Section 3 - Article 18-20", "text": "Sıra bekleyenler varken cihazları makul sürede kullanınız; ağırlıkları yere atarak değil yavaşça bırakınız ve kullanım sonrası ekipmanları (dambıl, plaka, bar) yerlerine bırakınız."},
     {"article": "Section 3 - Article 21-22", "text": "Spor merkezine aşırı tok veya aşırı aç gelmeyiniz, aralarda su tüketiniz. Bireysel çalışmalardaki sağlık sorunları kişinin kendi sorumluluğundadır."},
     {"article": "Section 3 - Article 23", "text": "Spor Merkezi'ni kullanacak her üye geçerli bir sağlık raporunu ibraz etmek zorundadır."},
-    {"article": "Turnuva Dönemi (Ekim & Nisan)", "text": "Turnuvalar Ekim ve Nisan aylarında oynanır. Bu aylarda halı saha, çok amaçlı kort ve tenis kortunun 17:30, 19:00 ve 20:30 seansları turnuva maçları nedeniyle rezervasyona kapalıdır; açık kalan seanslarda antrenman talebi artar. Fitness Merkezi etkilenmez."},
+    {"article": "Turnuva Dönemi (Ekim & Nisan)", "text": "Turnuvalar Ekim ve Nisan aylarında oynanır. Bu aylarda ana alandaki halı saha, basketbol-voleybol kortu ve tenis kortunun 17:30, 19:00 ve 20:30 seansları turnuva maçları nedeniyle rezervasyona kapalıdır; açık kalan seanslarda antrenman talebi artar. Fitness Merkezi etkilenmez."},
     {"article": "Doluluk Tahmini", "text": "Asistan fitness, halı saha, basketbol-voleybol kortu ve tenis kortu için seans bazında doluluk tahmini verir. Tahmin; tesis, saat, gün, akademik takvim dönemi ve turnuva ayına göre eğitilmiş bir modelden gelir. Kesin müsaitlik yalnızca booked.agu.edu.tr takviminde görülür."},
     {"article": "Section 4 (Kapsam Dışı & Yönlendirme)", "text": "Kampüs dışı misafir kotaları/izinleri ve iptal süreleri resmi belgede sayısal olarak yer almamaktadır. Misafir izni için spor@agu.edu.tr veya resepsiyona, iptal kuralları için booked.agu.edu.tr takvimine veya spor@agu.edu.tr adresine yönlendiriniz."},
 ]
@@ -137,7 +137,7 @@ Kurallar:
 - Mesajın başında bugünün tarihi verilir. "yarın", "cuma", "15 Nisan" gibi ifadeleri bu tarihe göre YYYY-MM-DD biçimine çevir; gün belirtilmemişse null bırak.
 
 Tesis anahtarları:
-"fitness_center" | "football_pitch" | "multi_purpose_court" | "badminton_area" | "billiards" | "table_tennis" | "dorm_basketball_court" | "dorm_tennis_court" | "dorm_football_pitch" | null
+"fitness_center" | "football_pitch" | "multi_purpose_court" (basketbol-voleybol) | "tennis_court" (ana alan tenis) | "badminton_area" | "billiards" | "table_tennis" | "dorm_basketball_court" | "dorm_tennis_court" | "dorm_football_pitch" | null
 
 Şema:
 {
@@ -203,7 +203,9 @@ def _fallback_extract(user_query: str, today: date | None = None) -> Dict[str, A
     today = today or date.today()
     q = user_query.lower()
     facility = "fitness_center"
-    if "yurt" in q and ("halı saha" in q or "futbol" in q):
+    if "masa tenisi" in q:
+        facility = "table_tennis"
+    elif "yurt" in q and ("halı saha" in q or "futbol" in q):
         facility = "dorm_football_pitch"
     elif "yurt" in q and "basketbol" in q:
         facility = "dorm_basketball_court"
@@ -211,14 +213,14 @@ def _fallback_extract(user_query: str, today: date | None = None) -> Dict[str, A
         facility = "dorm_tennis_court"
     elif "halı saha" in q or "futbol" in q:
         facility = "football_pitch"
-    elif "basketbol" in q or "voleybol" in q or "tenis" in q:
+    elif "tenis" in q:
+        facility = "tennis_court"
+    elif "basketbol" in q or "voleybol" in q:
         facility = "multi_purpose_court"
     elif "badminton" in q:
         facility = "badminton_area"
     elif "bilardo" in q:
         facility = "billiards"
-    elif "masa tenisi" in q:
-        facility = "table_tennis"
 
     time_match = re.search(r"\b(\d{1,2}[:.]\d{2})\b", q)
     requested_time = time_match.group(1).replace(".", ":") if time_match else None

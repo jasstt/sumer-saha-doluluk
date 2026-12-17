@@ -30,9 +30,9 @@ GitHub Codespaces'te açınca `.devcontainer` ayarı uygulamayı kendiliğinden 
 | Fitness merkezi | 10:00–19:00, 6 seans | 35 kişi kapasite |
 | Halı saha | 08:30–22:00, 9 seans | En yoğun saha |
 | Basketbol / voleybol kortu | 08:30–22:00, 9 seans | Ortak saha: bir seansta yalnızca biri. Voleybol basketboldan yoğun |
-| Tenis kortu | 08:30–22:00, 9 seans | |
+| Tenis kortu (ana alan) | 08:30–22:00, 9 seans | Ayrı kort; yurtlarda ikinci bir tenis kortu var (tahmin yok) |
 
-Turnuvalar Ekim ve Nisan aylarında oynanır; bu aylarda sahaların 17:30, 19:00 ve 20:30 seansları kapalıdır. Dönemler, final haftaları ve tatiller AGÜ 2025-26 ve 2026-27 akademik takviminden alınmıştır.
+Turnuvalar Ekim ve Nisan aylarında oynanır; bu aylarda ana alandaki sahaların 17:30, 19:00 ve 20:30 seansları kapalıdır. Dönemler, final haftaları ve tatiller AGÜ 2025-26 ve 2026-27 akademik takviminden alınmıştır.
 
 ## Doluluk modeli
 
