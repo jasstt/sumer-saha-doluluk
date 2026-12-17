@@ -102,7 +102,7 @@ def test_only_agu_emails():
 def test_register_verify_login(tmp_path):
     us = _store(tmp_path)
     assert us.register("ali@agu.edu.tr", "sifre1234")[0]
-    assert us.login("ali@agu.edu.tr", "sifre1234") == (False, "UNVERIFIED")
+    assert us.login("ali@agu.edu.tr", "sifre1234") == (False, ("UNVERIFIED", {}))
     code, _ = us.issue_code("ali@agu.edu.tr", now=1000)
     assert not us.verify("ali@agu.edu.tr", "000000" if code != "000000" else "111111", now=1001)[0]
     assert us.verify("ali@agu.edu.tr", code, now=1002)[0]
@@ -137,5 +137,25 @@ def test_login_lock_after_wrong_passwords(tmp_path):
     for _ in range(5):
         assert not us.login("ece@agu.edu.tr", "yanlis123", now=2000)[0]
     ok, msg = us.login("ece@agu.edu.tr", "sifre1234", now=2001)
-    assert not ok and "dakika" in msg
+    assert not ok and msg[0] == "auth_locked"
     assert us.login("ece@agu.edu.tr", "sifre1234", now=2000 + 16 * 60)[0]
+
+
+# --- English ---
+def test_english_occupancy_and_rules():
+    out = run_pipeline("Will the football pitch be busy on April 15 2027 at 19:00?", engine, forecaster=fc, today=TODAY, lang="en")
+    assert "Closed to bookings" in out and "Tournament period" in out
+    out = run_pipeline("Can I use the gym without a towel at 14:30?", engine, forecaster=fc, today=TODAY, lang="en")
+    assert "DENIED" in out and "sweat towel" in out
+
+
+def test_english_dates():
+    assert parse_turkish_date("april 15 2027", TODAY) == "2027-04-15"
+    assert parse_turkish_date("15th april", TODAY) == "2027-04-15"
+    assert parse_turkish_date("tomorrow", TODAY) == "2026-12-18"
+    assert parse_turkish_date("saturday", TODAY) == "2026-12-19"
+
+
+def test_all_ui_texts_translated():
+    from i18n import T
+    assert all(v.get("tr") and v.get("en") for v in T.values())

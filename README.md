@@ -10,6 +10,8 @@ AGÜ SGN 210 (AI Literacy & Thinking with AI & Working with AI) dersi, Group 16 
 2. **Deterministik kural motoru** (`rule_engine.py`, `rules.json`): seans saatleri, 90 dakikalık süre, zorunlu ekipman, yasak eşyalar, turnuva aylarında kapalı seanslar. Belgede olmayan konular (misafir kotası, iptal süresi) tahmin edilmez, spor@agu.edu.tr'ye yönlendirilir.
 3. **Doluluk tahmini** (`occupancy.py`, `data/forecast.csv`): seçilen gün ve seans için fitness merkezinde beklenen kişi sayısı, sahalarda dolu olma ihtimali.
 
+Arayüz Türkçe ve İngilizce kullanılabilir (kenar çubuğundaki dil seçimi); sorular iki dilde de anlaşılır, yanıtlar seçilen dilde verilir.
+
 Asistan rezervasyon yapmaz. Resmi rezervasyon ve kesin müsaitlik: [booked.agu.edu.tr](https://booked.agu.edu.tr).
 
 ## Çalıştırma

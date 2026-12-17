@@ -17,7 +17,11 @@ import secrets
 import smtplib
 import time
 from email.message import EmailMessage
-from typing import Optional
+from typing import Optional, Tuple
+
+# Mesajlar (anahtar, parametreler) olarak döner; metinleri i18n.py verir.
+Msg = Tuple[str, dict]
+OK: Msg = ("", {})
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
@@ -59,11 +63,11 @@ def is_agu_email(email: str) -> bool:
     return bool(_EMAIL_RE.match(normalize_email(email)))
 
 
-def password_problem(pw: str) -> Optional[str]:
+def password_problem(pw: str) -> Optional[Msg]:
     if len(pw or "") < MIN_PASSWORD_LEN:
-        return f"Şifre en az {MIN_PASSWORD_LEN} karakter olmalı."
+        return ("auth_pw_short", {"n": MIN_PASSWORD_LEN})
     if not (re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]", pw) and re.search(r"\d", pw)):
-        return "Şifrede en az bir harf ve bir rakam olmalı."
+        return ("auth_pw_mix", {})
     return None
 
 
@@ -102,94 +106,94 @@ class UserStore:
         return c.execute(text("SELECT * FROM users WHERE email = :e"), {"e": email}).mappings().first()
 
     # --- registration ---
-    def register(self, email: str, password: str, now: Optional[int] = None) -> tuple[bool, str]:
+    def register(self, email: str, password: str, now: Optional[int] = None) -> tuple[bool, Msg]:
         """Hesap açar (ya da doğrulanmamış hesabın şifresini yeniler). Kod göndermez; issue_code ayrı çağrılır."""
         now = now or int(time.time())
         email = normalize_email(email)
         if not is_agu_email(email):
-            return False, "Yalnızca @agu.edu.tr uzantılı e-posta adresiyle kayıt olunabilir."
+            return False, ("auth_bad_domain", {})
         problem = password_problem(password)
         if problem:
             return False, problem
         with self.engine.begin() as c:
             u = self._get(c, email)
             if u and u["verified"]:
-                return False, "Bu adresle zaten bir hesap var. Giriş yapın."
+                return False, ("auth_exists", {})
             if u:
                 c.execute(text("UPDATE users SET pw_hash = :p WHERE email = :e"),
                           {"p": hash_password(password), "e": email})
             else:
                 c.execute(text("INSERT INTO users (email, pw_hash, verified, created_at) VALUES (:e, :p, 0, :t)"),
                           {"e": email, "p": hash_password(password), "t": now})
-        return True, ""
+        return True, OK
 
-    def issue_code(self, email: str, now: Optional[int] = None) -> tuple[Optional[str], str]:
+    def issue_code(self, email: str, now: Optional[int] = None) -> tuple[Optional[str], Msg]:
         """Yeni doğrulama kodu üretir ve özetini kaydeder. Kodu döndürür (mail ile gönderilmesi için)."""
         now = now or int(time.time())
         email = normalize_email(email)
         with self.engine.begin() as c:
             u = self._get(c, email)
             if not u:
-                return None, "Bu adresle kayıt bulunamadı."
+                return None, ("auth_no_user", {})
             if u["verified"]:
-                return None, "Hesap zaten doğrulanmış. Giriş yapın."
+                return None, ("auth_already_verified", {})
             if u["code_sent_at"] and now - u["code_sent_at"] < RESEND_COOLDOWN_SECONDS:
-                return None, f"Yeni kod için {RESEND_COOLDOWN_SECONDS - (now - u['code_sent_at'])} saniye bekleyin."
+                return None, ("auth_wait", {"s": RESEND_COOLDOWN_SECONDS - (now - u["code_sent_at"])})
             hour_start, sent = u["codes_hour_start"], u["codes_sent_hour"]
             if not hour_start or now - hour_start >= 3600:
                 hour_start, sent = now, 0
             if sent >= MAX_CODES_PER_HOUR:
-                return None, "Bu adrese son bir saatte çok fazla kod gönderildi. Daha sonra tekrar deneyin."
+                return None, ("auth_hour_limit", {})
             code = f"{secrets.randbelow(1_000_000):06d}"
             c.execute(text("""UPDATE users SET code_hash = :h, code_expires = :x, code_attempts = 0,
                               code_sent_at = :t, codes_hour_start = :hs, codes_sent_hour = :n WHERE email = :e"""),
                       {"h": self._code_hash(email, code), "x": now + CODE_TTL_SECONDS, "t": now,
                        "hs": hour_start, "n": sent + 1, "e": email})
-        return code, ""
+        return code, OK
 
-    def verify(self, email: str, code: str, now: Optional[int] = None) -> tuple[bool, str]:
+    def verify(self, email: str, code: str, now: Optional[int] = None) -> tuple[bool, Msg]:
         now = now or int(time.time())
         email = normalize_email(email)
         with self.engine.begin() as c:
             u = self._get(c, email)
             if not u or not u["code_hash"]:
-                return False, "Bu adres için bekleyen kod yok. Yeni kod isteyin."
+                return False, ("auth_no_pending", {})
             if now > u["code_expires"]:
                 c.execute(text("UPDATE users SET code_hash = NULL WHERE email = :e"), {"e": email})
-                return False, "Kodun süresi doldu. Yeni kod isteyin."
+                return False, ("auth_expired", {})
             if u["code_attempts"] >= MAX_CODE_ATTEMPTS:
                 c.execute(text("UPDATE users SET code_hash = NULL WHERE email = :e"), {"e": email})
-                return False, "Çok fazla yanlış deneme. Yeni kod isteyin."
+                return False, ("auth_too_many", {})
             if hmac.compare_digest(u["code_hash"], self._code_hash(email, (code or "").strip())):
                 c.execute(text("UPDATE users SET verified = 1, code_hash = NULL, code_attempts = 0 WHERE email = :e"),
                           {"e": email})
-                return True, ""
+                return True, OK
             attempts = u["code_attempts"] + 1
             c.execute(text("UPDATE users SET code_attempts = :a WHERE email = :e"), {"a": attempts, "e": email})
             left = MAX_CODE_ATTEMPTS - attempts
-            return False, (f"Kod yanlış. {left} deneme hakkınız kaldı." if left > 0 else "Kod yanlış. Yeni kod isteyin.")
+            return False, (("auth_wrong_code", {"left": left}) if left > 0 else ("auth_wrong_code_last", {}))
 
     # --- login ---
-    def login(self, email: str, password: str, now: Optional[int] = None) -> tuple[bool, str]:
+    def login(self, email: str, password: str, now: Optional[int] = None) -> tuple[bool, Msg]:
         now = now or int(time.time())
         email = normalize_email(email)
         with self.engine.begin() as c:
             u = self._get(c, email)
             if not u:
-                return False, "E-posta veya şifre hatalı."
+                return False, ("auth_bad_login", {})
             if u["locked_until"] and now < u["locked_until"]:
                 mins = (u["locked_until"] - now) // 60 + 1
-                return False, f"Çok fazla yanlış deneme. Yaklaşık {mins} dakika sonra tekrar deneyin."
+                return False, ("auth_locked", {"m": mins})
             if not check_password(password, u["pw_hash"]):
                 fails = u["failed_logins"] + 1
                 lock = now + LOCK_SECONDS if fails >= MAX_FAILED_LOGINS else None
                 c.execute(text("UPDATE users SET failed_logins = :f, locked_until = :l WHERE email = :e"),
                           {"f": 0 if lock else fails, "l": lock, "e": email})
-                return False, "E-posta veya şifre hatalı."
+                return False, ("auth_bad_login", {})
             c.execute(text("UPDATE users SET failed_logins = 0, locked_until = NULL WHERE email = :e"), {"e": email})
             if not u["verified"]:
-                return False, "UNVERIFIED"
-        return True, ""
+                return False, ("UNVERIFIED", {})
+        return True, OK
 
     def delete(self, email: str) -> None:
         with self.engine.begin() as c:
@@ -198,14 +202,17 @@ class UserStore:
 
 def send_code_email(to_email: str, code: str, smtp_user: str, smtp_password: str,
                     sender_name: str = "AGÜ Spor Asistanı",
-                    host: str = "smtp.gmail.com", port: int = 465) -> None:
+                    host: str = "smtp.gmail.com", port: int = 465, lang: str = "tr") -> None:
     msg = EmailMessage()
-    msg["Subject"] = f"Doğrulama kodunuz: {code}"
+    msg["Subject"] = f"Doğrulama kodunuz / Your verification code: {code}"
     msg["From"] = f"{sender_name} <{smtp_user}>"
     msg["To"] = to_email
     msg.set_content(
         f"Merhaba,\n\nAGÜ Sümer Kampüsü Spor Asistanı hesabınızın doğrulama kodu: {code}\n\n"
-        f"Kod {CODE_TTL_SECONDS // 60} dakika geçerlidir. Bu kaydı siz yapmadıysanız bu e-postayı yok sayın.\n"
+        f"Kod {CODE_TTL_SECONDS // 60} dakika geçerlidir. Bu kaydı siz yapmadıysanız bu e-postayı yok sayın.\n\n"
+        "---\n\n"
+        f"Hello,\n\nYour AGÜ Sümer Campus Sports Assistant verification code is: {code}\n\n"
+        f"The code is valid for {CODE_TTL_SECONDS // 60} minutes. If you did not sign up, please ignore this e-mail.\n"
     )
     with smtplib.SMTP_SSL(host, port, timeout=15) as s:
         s.login(smtp_user, smtp_password)

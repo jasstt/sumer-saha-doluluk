@@ -206,15 +206,18 @@
   "escalation_rules": {
     "off_campus_guests": {
       "article": "Section 4 (Out-of-Scope) & Article 2",
-      "message": "Mevcut resmi yönergede kampüs dışı misafir kotası veya izni için sayısal bir sınır belirtilmemiştir (Kural 2 yalnızca kimliksiz AGÜ mensuplarının salona alınmayacağını belirtir). Misafir izinleri ve kotaları için spor@agu.edu.tr adresine yazmalı veya Spor Merkezi resepsiyonuna danışmalısınız."
+      "message": "Mevcut resmi yönergede kampüs dışı misafir kotası veya izni için sayısal bir sınır belirtilmemiştir (Kural 2 yalnızca kimliksiz AGÜ mensuplarının salona alınmayacağını belirtir). Misafir izinleri ve kotaları için spor@agu.edu.tr adresine yazmalı veya Spor Merkezi resepsiyonuna danışmalısınız.",
+      "message_en": "The current official rules set no numerical limit or permission process for off-campus guests (Article 2 only says AGÜ members without an ID card will not be admitted). For guest permission and quotas, e-mail spor@agu.edu.tr or ask the Sports Centre reception."
     },
     "outdoor_time_slots": {
       "article": "Section 4 (Out-of-Scope)",
-      "message": "Bu alan için sabit saat aralığı tanımlanmamıştır. Güncel takvim için booked.agu.edu.tr üzerindeki ilgili kaynak takvimini kontrol etmeli veya spor@agu.edu.tr ile iletişime geçmelisiniz."
+      "message": "Bu alan için sabit saat aralığı tanımlanmamıştır. Güncel takvim için booked.agu.edu.tr üzerindeki ilgili kaynak takvimini kontrol etmeli veya spor@agu.edu.tr ile iletişime geçmelisiniz.",
+      "message_en": "No fixed time slots are defined for this area. Check the relevant calendar on booked.agu.edu.tr or contact spor@agu.edu.tr."
     },
     "cancellation_windows": {
       "article": "Section 4 (Out-of-Scope)",
-      "message": "Rezervasyon iptal süreleri resmi belgede belirtilmemiştir. Güncel iptal kuralları için booked.agu.edu.tr takvimini kontrol etmeli veya spor@agu.edu.tr adresine danışmalısınız."
+      "message": "Rezervasyon iptal süreleri resmi belgede belirtilmemiştir. Güncel iptal kuralları için booked.agu.edu.tr takvimini kontrol etmeli veya spor@agu.edu.tr adresine danışmalısınız.",
+      "message_en": "Cancellation deadlines are not stated in the official document. Check the booked.agu.edu.tr calendar or ask spor@agu.edu.tr for the current cancellation rules."
     }
   },
   "tournament_closures": {
@@ -234,6 +237,8 @@
       "multi_purpose_court",
       "tennis_court"
     ],
-    "message": "Ekim ve Nisan aylarında turnuva maçları oynandığı için sahaların 17:30, 19:00 ve 20:30 seansları rezervasyona kapalıdır. Bu aylarda daha erken bir seans seçebilirsiniz."
+    "message": "Ekim ve Nisan aylarında turnuva maçları oynandığı için sahaların 17:30, 19:00 ve 20:30 seansları rezervasyona kapalıdır. Bu aylarda daha erken bir seans seçebilirsiniz.",
+    "article_en": "Tournament period (October & April)",
+    "message_en": "In October and April, tournament matches are played, so the 17:30, 19:00 and 20:30 sessions of the courts are closed to bookings. Please choose an earlier session in these months."
   }
 }

@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Dict, List
 
+from i18n import t
 from occupancy import OccupancyForecaster
 from rule_engine import SportsRuleEngine
 
@@ -63,6 +64,34 @@ KNOWLEDGE_CHUNKS: List[Dict[str, str]] = [
     {"article": "Section 4 (Kapsam Dışı & Yönlendirme)", "text": "Kampüs dışı misafir kotaları/izinleri ve iptal süreleri resmi belgede sayısal olarak yer almamaktadır. Misafir izni için spor@agu.edu.tr veya resepsiyona, iptal kuralları için booked.agu.edu.tr takvimine veya spor@agu.edu.tr adresine yönlendiriniz."},
 ]
 
+# İngilizce bilgi tabanı: KNOWLEDGE_CHUNKS ile aynı sırada
+KNOWLEDGE_EN: List[Dict[str, str]] = [
+    {"article": "Section 1 (Inventory & Contact)", "text": "Sümer Campus main area: 1 Fitness Sports Centre, 1 artificial-turf football pitch, 1 shared basketball-volleyball court (only one sport per session), 1 tennis court. Main Service Building and common areas: 1 badminton area, 2 billiards tables, 5 table tennis tables. Student dormitories: 1 basketball court, 1 tennis court, 1 outdoor football pitch, outdoor table tennis tables. Official booking portal: booked.agu.edu.tr | Official e-mail: spor@agu.edu.tr."},
+    {"article": "Section 2 (Fitness Sessions)", "text": "Bookings are made on booked.agu.edu.tr. Fitness Centre sessions last a fixed 1 hour 30 minutes (90 minutes) and can only start at 10:00, 11:30, 13:00, 14:30, 16:00 and 17:30 (last session 17:30-19:00)."},
+    {"article": "Section 2 (Football, Volleyball, Basketball, Tennis Sessions)", "text": "Football pitch, volleyball, basketball and tennis court sessions start at 08:30, 10:00, 11:30, 13:00, 14:30, 16:00, 17:30, 19:00 and 20:30 and each lasts a fixed 90 minutes (last session 20:30-22:00)."},
+    {"article": "Section 3 - Article 1", "text": "Always wear shoe covers (galoshes) when entering the hall."},
+    {"article": "Section 3 - Article 2", "text": "Always carry your university ID card. AGÜ members without an ID card will not be admitted to the hall."},
+    {"article": "Section 3 - Article 3", "text": "Never use sports shoes you wore outside inside the hall."},
+    {"article": "Section 3 - Article 4", "text": "Use clean indoor sports shoes and suitable sportswear in the Sports Centre."},
+    {"article": "Section 3 - Article 5", "text": "Ask the reception about facility and membership questions or problems."},
+    {"article": "Section 3 - Article 6", "text": "Do not bring food or drinks other than water into the facility."},
+    {"article": "Section 3 - Article 7", "text": "We recommend not bringing valuables. The management is not responsible for lost items."},
+    {"article": "Section 3 - Article 8-9", "text": "Use the lockers in the changing room for your bag and belongings; do not get in other users' way."},
+    {"article": "Section 3 - Article 10", "text": "Use the showers and sinks quickly and keep them clean, thinking of other members."},
+    {"article": "Section 3 - Article 11", "text": "Keep quiet in the hall, do not talk loudly and mind your language in the Fitness Centre."},
+    {"article": "Section 3 - Article 12", "text": "Bring the special equipment for the activity you are going to (gymnastics slippers, suitable sports shoes, etc.)."},
+    {"article": "Section 3 - Article 13-14", "text": "Always carry a sweat towel in the Sports Centre; machines, equipment and free weights cannot be used without a towel. Lay your towel on any surface you sit or lean on while sweating."},
+    {"article": "Section 3 - Article 15", "text": "Do not enter the Sports Centre or halls in slippers, sleeveless undershirts, shoes worn outside or wet clothes."},
+    {"article": "Section 3 - Article 16-17", "text": "Plan your workouts with an instructor's guidance; ask hall staff for help if there is a problem."},
+    {"article": "Section 3 - Article 18-20", "text": "When others are waiting, use machines for a reasonable time; put weights down gently instead of dropping them, and return dumbbells, plates and bars to their place after use."},
+    {"article": "Section 3 - Article 21-22", "text": "Do not come to the Sports Centre very full or very hungry, and drink water during breaks. Health problems during individual workouts are the person's own responsibility."},
+    {"article": "Section 3 - Article 23", "text": "Every member using the Sports Centre must present a valid health report."},
+    {"article": "Tournament Period (October & April)", "text": "Tournaments are played in October and April. In these months the 17:30, 19:00 and 20:30 sessions of the main-area football pitch, basketball-volleyball court and tennis court are closed to bookings for tournament matches; demand for training rises in the remaining sessions. The Fitness Centre is not affected."},
+    {"article": "Occupancy Forecast", "text": "The assistant gives a per-session occupancy forecast for the fitness centre, football pitch, basketball-volleyball court and tennis court. The forecast comes from a model trained on facility, time, weekday, academic calendar period and tournament month. Actual availability is only shown in the booked.agu.edu.tr calendar."},
+    {"article": "Section 4 (Out of Scope & Referral)", "text": "Off-campus guest quotas/permissions and cancellation deadlines are not given as numbers in the official document. For guest permission refer to spor@agu.edu.tr or the reception; for cancellation rules refer to the booked.agu.edu.tr calendar or spor@agu.edu.tr."},
+]
+assert len(KNOWLEDGE_EN) == len(KNOWLEDGE_CHUNKS)
+
 SYNONYMS: Dict[str, List[str]] = {
     "bağır": ["yüksek", "sesle", "sessiz", "konuş"],
     "gürültü": ["yüksek", "sesle", "sessiz", "konuş"],
@@ -80,6 +109,15 @@ SYNONYMS: Dict[str, List[str]] = {
     "boş": ["doluluk", "tahmin"],
     "kalabalık": ["doluluk", "tahmin"],
     "yoğun": ["doluluk", "tahmin"],
+    # English
+    "noise": ["loudly", "quiet", "talk"], "loud": ["loudly", "quiet", "talk"], "shout": ["loudly", "quiet"],
+    "food": ["drinks", "water"], "coffee": ["drinks", "water"], "drink": ["drinks", "water"],
+    "time": ["08:30", "10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30", "session"],
+    "guest": ["referral", "spor@agu.edu.tr", "reception", "guest"], "friend": ["guest", "referral"],
+    "cancel": ["cancellation", "booked.agu.edu.tr"], "where": ["campus", "building", "dormitories"],
+    "busy": ["occupancy", "forecast"], "crowded": ["occupancy", "forecast"], "free": ["occupancy", "forecast"],
+    "available": ["occupancy", "forecast"], "tournament": ["october", "april", "tournament"],
+    "gym": ["fitness", "centre"], "towel": ["sweat", "towel"], "slipper": ["slippers"], "shoe": ["shoes"],
 }
 
 
@@ -98,13 +136,14 @@ def _stem_tokens(text: str) -> set[str]:
     return stems
 
 
-def retrieve_relevant_clauses(query: str, top_k: int = 3) -> List[Dict[str, str]]:
+def retrieve_relevant_clauses(query: str, top_k: int = 3, lang: str = "tr") -> List[Dict[str, str]]:
+    """Soru Türkçe ya da İngilizce olabilir: her madde iki dildeki metniyle eşleştirilir, seçilen dilde döner."""
     query_stems = _stem_tokens(query)
     scored = []
-    for chunk in KNOWLEDGE_CHUNKS:
-        chunk_stems = _stem_tokens(chunk["text"] + " " + chunk["article"])
+    for tr_chunk, en_chunk in zip(KNOWLEDGE_CHUNKS, KNOWLEDGE_EN):
+        chunk_stems = _stem_tokens(" ".join([tr_chunk["text"], tr_chunk["article"], en_chunk["text"], en_chunk["article"]]))
         score = len(query_stems & chunk_stems)
-        scored.append((score, chunk))
+        scored.append((score, en_chunk if lang == "en" else tr_chunk))
     scored.sort(key=lambda x: x[0], reverse=True)
     matched = [item[1] for item in scored if item[0] > 0][:top_k]
     return matched if matched else [item[1] for item in scored[:top_k]]
@@ -134,6 +173,7 @@ Kurallar:
 - Saat, süre, misafir sayısı, rezervasyon, iptal veya belge/ekipman (galoş, kimlik, havlu, sağlık raporu, terlik, atlet, yiyecek) kontrolü gerekiyorsa "query_type": "RULE_CHECK" seç.
 - Davranış, düzen, konum/envanter veya genel bilgi sorusuysa "query_type": "POLICY_QA" seç.
 - Soru bir tesisin/seansın ne kadar dolu, boş, kalabalık veya müsait olacağıyla ilgiliyse "query_type": "OCCUPANCY" seç.
+- Soru Türkçe veya İngilizce olabilir; şema anahtarları ve değerleri aynı kalır.
 - Mesajın başında bugünün tarihi verilir. "yarın", "cuma", "15 Nisan" gibi ifadeleri bu tarihe göre YYYY-MM-DD biçimine çevir; gün belirtilmemişse null bırak.
 
 Tesis anahtarları:
@@ -160,7 +200,11 @@ Tesis anahtarları:
 
 AYLAR = ["ocak", "şubat", "mart", "nisan", "mayıs", "haziran", "temmuz", "ağustos", "eylül", "ekim", "kasım", "aralık"]
 GUNLER = ["pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi", "pazar"]
-OCCUPANCY_WORDS = ("dolu", "boş", "bos", "kalabalık", "yoğun", "müsait", "doluluk", "kaç kişi")
+OCCUPANCY_WORDS = ("dolu", "boş", "bos", "kalabalık", "yoğun", "müsait", "doluluk", "kaç kişi",
+                   "busy", "crowded", "full", "free", "available", "empty", "occupancy", "how many people")
+MONTHS_EN = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
+             "october", "november", "december"]
+DAYS_EN = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
 
 def parse_turkish_date(q: str, today: date) -> str | None:
@@ -185,6 +229,29 @@ def parse_turkish_date(q: str, today: date) -> str | None:
         if not m.group(3) and d < today:
             d = d.replace(year=d.year + 1)
         return d.isoformat()
+    month_names = "|".join(MONTHS_EN)
+    m = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(" + month_names + r")(?:\s+(\d{4}))?", q) or \
+        re.search(r"\b(" + month_names + r")\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?", q)
+    if m:
+        g = m.groups()
+        day_s, mon_s = (g[0], g[1]) if g[0].isdigit() else (g[1], g[0])
+        year = int(g[2]) if g[2] else today.year
+        try:
+            d = date(year, MONTHS_EN.index(mon_s) + 1, int(day_s))
+        except ValueError:
+            return None
+        if not g[2] and d < today:
+            d = d.replace(year=d.year + 1)
+        return d.isoformat()
+    if "day after tomorrow" in q:
+        return (today + timedelta(days=2)).isoformat()
+    if "tomorrow" in q:
+        return (today + timedelta(days=1)).isoformat()
+    if "today" in q or "tonight" in q or "this evening" in q:
+        return today.isoformat()
+    for i, name in enumerate(DAYS_EN):
+        if re.search(r"\b" + name, q):
+            return (today + timedelta(days=(i - today.weekday()) % 7)).isoformat()
     if "öbür gün" in q or "ertesi gün" in q:
         return (today + timedelta(days=2)).isoformat()
     if "yarın" in q:
@@ -203,23 +270,27 @@ def _fallback_extract(user_query: str, today: date | None = None) -> Dict[str, A
     today = today or date.today()
     q = user_query.lower()
     facility = "fitness_center"
-    if "masa tenisi" in q:
+    dorm = "yurt" in q or "dorm" in q
+    football = any(w in q for w in ("halı saha", "futbol", "football", "soccer", "pitch"))
+    basket = "basketbol" in q or "basketball" in q
+    tennis = "tenis" in q or "tennis" in q
+    if "masa tenisi" in q or "table tennis" in q or "ping pong" in q:
         facility = "table_tennis"
-    elif "yurt" in q and ("halı saha" in q or "futbol" in q):
+    elif dorm and football:
         facility = "dorm_football_pitch"
-    elif "yurt" in q and "basketbol" in q:
+    elif dorm and basket:
         facility = "dorm_basketball_court"
-    elif "yurt" in q and "tenis" in q:
+    elif dorm and tennis:
         facility = "dorm_tennis_court"
-    elif "halı saha" in q or "futbol" in q:
+    elif football:
         facility = "football_pitch"
-    elif "tenis" in q:
+    elif tennis:
         facility = "tennis_court"
-    elif "basketbol" in q or "voleybol" in q:
+    elif basket or "voleybol" in q or "volleyball" in q:
         facility = "multi_purpose_court"
     elif "badminton" in q:
         facility = "badminton_area"
-    elif "bilardo" in q:
+    elif "bilardo" in q or "billiard" in q or "pool table" in q:
         facility = "billiards"
 
     time_match = re.search(r"\b(\d{1,2}[:.]\d{2})\b", q)
@@ -227,27 +298,27 @@ def _fallback_extract(user_query: str, today: date | None = None) -> Dict[str, A
     if requested_time and len(requested_time) == 4:
         requested_time = "0" + requested_time
 
-    dur_match = re.search(r"(\d+)\s*(?:dakika|dk)", q)
+    dur_match = re.search(r"(\d+)\s*(?:dakika|dk|minutes?|mins?)\b", q)
     duration_minutes = int(dur_match.group(1)) if dur_match else None
 
-    guest_match = re.search(r"(\d+)\s*(?:misafir|arkadaş)", q)
+    guest_match = re.search(r"(\d+)\s*(?:misafir|arkadaş|guests?|friends?)", q)
     guest_count = int(guest_match.group(1)) if guest_match else 0
 
     items_brought = []
-    if "terlik" in q:
+    if "terlik" in q or "slipper" in q or "flip-flop" in q:
         items_brought.append("terlik")
-    if "atlet" in q:
+    if "atlet" in q or "tank top" in q or "undershirt" in q:
         items_brought.append("atlet")
-    if "kahve" in q or "kola" in q or "yiyecek" in q or "yemek" in q:
+    if any(w in q for w in ("kahve", "kola", "yiyecek", "yemek", "coffee", "coke", "food", "snack")):
         items_brought.append("su_disinda_yiyecek_icecek")
 
-    has_sweat_towel = False if ("havlusuz" in q or "havlu yok" in q) else None
-    has_agu_id = False if ("kimliksiz" in q or "kimliğim yok" in q) else None
-    has_health_report = False if ("sağlık raporu yok" in q or "raporsuz" in q) else None
     requested_date = parse_turkish_date(q, today)
     asks_occupancy = any(w in q for w in OCCUPANCY_WORDS)
-    is_cancel = "iptal" in q
-    is_reserve = "rezervasyon" in q or "kirala" in q or is_cancel
+    has_sweat_towel = False if any(w in q for w in ("havlusuz", "havlu yok", "without a towel", "no towel", "without towel")) else None
+    has_agu_id = False if any(w in q for w in ("kimliksiz", "kimliğim yok", "without my id", "without an id", "no id card", "without id")) else None
+    has_health_report = False if any(w in q for w in ("sağlık raporu yok", "raporsuz", "no health report", "without a health report")) else None
+    is_cancel = "iptal" in q or "cancel" in q
+    is_reserve = any(w in q for w in ("rezervasyon", "kirala", "book", "reserve", "rent")) or is_cancel
 
     has_structured_check = any([
         requested_time is not None,
@@ -307,7 +378,8 @@ Kurallar:
 2. `ESCALATE` durumunda kesinlikle sayısal tahminde bulunma; kullanıcıyı booked.agu.edu.tr veya spor@agu.edu.tr adresine yönlendir.
 3. Her yanıtta ilgili bölüm/madde numarasına atıf yap.
 4. Doluluk tahmini verilmişse bunun bir TAHMİN olduğunu söyle; sayıları değiştirme, bir seansı asla kesin "boş" veya "dolu" diye ilan etme. Kesin müsaitlik için booked.agu.edu.tr'ye yönlendir. Kapalı (turnuva) seansları kapalı olarak bildir.
-5. Yanıtın sonunda sistemin yalnızca bilgilendirme amaçlı olduğunu ve resmi rezervasyonların booked.agu.edu.tr üzerinden yapılması gerektiğini belirt.
+5. Yanıtı mesajda belirtilen dilde (Türkçe ya da İngilizce) yaz.
+6. Yanıtın sonunda sistemin yalnızca bilgilendirme amaçlı olduğunu ve resmi rezervasyonların booked.agu.edu.tr üzerinden yapılması gerektiğini belirt.
 """
 
 
@@ -318,9 +390,11 @@ def generate_grounded_response(
     rag_clauses: List[Dict[str, str]],
     client: Any = None,
     occupancy_result: Dict[str, Any] | None = None,
+    lang: str = "tr",
 ) -> str:
     if client is not None:
         prompt = (
+            f"Yanıt dili: {'English' if lang == 'en' else 'Türkçe'}\n"
             f"Kullanıcı Sorusu: {user_query}\n"
             f"Soru Tipi: {query_type}\n\n"
             f"Deterministik Kural Motoru Çıktısı:\n{json.dumps(rule_result, ensure_ascii=False, indent=2)}\n\n"
@@ -340,28 +414,30 @@ def generate_grounded_response(
 
     lines: List[str] = []
     if occupancy_result is not None:
-        lines.extend(format_occupancy(occupancy_result))
+        lines.extend(format_occupancy(occupancy_result, lang))
     if rule_result is not None:
-        lines.append(f"**Karar:** {rule_result['status']} ({rule_result['facility']})")
+        lines.append(t("r_decision", lang, s=rule_result["status"], f=rule_result["facility"]))
         if rule_result["violations"]:
-            lines.append("**İhlal Edilen Kurallar:**")
+            lines.append(t("r_violations", lang))
             for v in rule_result["violations"]:
                 lines.append(f"- [{v['article']}] {v['reason']}")
         if rule_result["escalations"]:
-            lines.append("**Yetkili Kanal / Yönlendirme (Kapsam Dışı Konu):**")
+            lines.append(t("r_escalations", lang))
             for e in rule_result["escalations"]:
                 lines.append(f"- [{e['article']}] {e['reason']}")
-        if not rule_result["violations"] and not rule_result["escalations"]:
-            lines.append("Girilen parametreler resmi kurallara uygundur.")
+        if rule_result.get("missing_info"):
+            lines.extend(f"- {m}" for m in rule_result["missing_info"])
+        elif not rule_result["violations"] and not rule_result["escalations"]:
+            lines.append(t("r_ok", lang))
     elif occupancy_result is None:
-        lines.append("**Bilgi Tabanı Yanıtı (Çevrimdışı / Yedek RAG Eşleşmesi):**")
+        lines.append(t("r_kb", lang))
 
     if rag_clauses:
-        lines.append("**İlgili Resmi Maddeler:**")
+        lines.append(t("r_clauses", lang))
         for c in rag_clauses:
             lines.append(f"- **{c['article']}:** {c['text']}")
 
-    lines.append("*Not: Bu sistem yalnızca bilgilendirme amaçlıdır; resmi rezervasyonlar için https://booked.agu.edu.tr adresini kullanın (sorular için: spor@agu.edu.tr).*")
+    lines.append(t("r_note", lang))
     # Markdown: separate blocks with blank lines so headings and notes don't merge into one paragraph or bullet
     out: List[str] = []
     for line in lines:
@@ -371,15 +447,15 @@ def generate_grounded_response(
     return "\n".join(out)
 
 
-def format_occupancy(occ: Dict[str, Any]) -> List[str]:
+def format_occupancy(occ: Dict[str, Any], lang: str = "tr") -> List[str]:
     if occ["status"] != "OK":
-        return [f"**Doluluk tahmini:** {occ['reason']}"]
-    lines = [f"**Doluluk tahmini — {occ['facility']}, {occ['date']} ({occ['period']}):**"]
+        return [t("o_head", lang, r=occ["reason"])]
+    lines = [t("o_title", lang, f=occ["facility"], d=occ["date"], p=occ["period"])]
     for s in occ["slots"]:
         lines.append(f"- {s['slot']}: {s['text']}")
     if occ["least_busy_slot"] and len(occ["slots"]) > 1:
-        lines.append(f"En az yoğun görünen seans: **{occ['least_busy_slot']}**")
-    lines.append("_Bu bir tahmindir; kesin müsaitlik için booked.agu.edu.tr takvimine bakın._")
+        lines.append(t("o_least", lang, s=occ["least_busy_slot"]))
+    lines.append(t("o_note", lang))
     return lines
 
 
@@ -389,23 +465,24 @@ def run_pipeline(
     client: Any = None,
     forecaster: OccupancyForecaster | None = None,
     today: date | None = None,
+    lang: str = "tr",
 ) -> str:
-    rag_clauses = retrieve_relevant_clauses(user_query)
+    rag_clauses = retrieve_relevant_clauses(user_query, lang=lang)
     params = extract_request_params(user_query, client=client, today=today)
     query_type = params.get("query_type", "RULE_CHECK")
     occupancy_result = None
     if query_type == "OCCUPANCY":
         if forecaster is not None:
             occupancy_result = forecaster.lookup(params.get("facility"), params.get("requested_date"),
-                                                 params.get("requested_time"))
+                                                 params.get("requested_time"), lang=lang)
         else:
-            occupancy_result = {"status": "NO_FORECAST", "reason": "Doluluk tahmini şu an yüklü değil."}
+            occupancy_result = {"status": "NO_FORECAST", "reason": t("o_unavailable", lang)}
     # Rule engine runs for rule checks, and for occupancy questions that name a time (e.g. tournament closures)
     rule_result = None
     if query_type == "RULE_CHECK" or (query_type == "OCCUPANCY" and params.get("requested_time")):
-        rule_result = engine.evaluate(params)
+        rule_result = engine.evaluate(params, lang=lang)
     return generate_grounded_response(user_query, query_type, rule_result, rag_clauses, client=client,
-                                      occupancy_result=occupancy_result)
+                                      occupancy_result=occupancy_result, lang=lang)
 
 
 def load_forecaster() -> OccupancyForecaster | None:
