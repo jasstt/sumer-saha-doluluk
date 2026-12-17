@@ -2,6 +2,8 @@
 
 AGÜ SGN 210 (AI Literacy & Thinking with AI & Working with AI) dersi, Group 16 proje prototipi.
 
+**Canlı uygulama:** https://sumer-saha-doluluk-4fabz49njnbad3tsidwgde.streamlit.app/
+
 Öğrencilerin spor tesisleriyle ilgili sorularını yanıtlayan hibrit bir karar destek asistanı:
 
 1. **Bilgi tabanı (RAG):** Sümer Kampüsü spor tesisleri kullanım kurallarından madde madde parçalar; her yanıt ilgili maddeye atıf yapar.
