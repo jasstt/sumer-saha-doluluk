@@ -1,0 +1,49 @@
+{
+  "split": {
+    "train": [
+      "2025-09-22",
+      "2026-09-27"
+    ],
+    "test": [
+      "2026-09-28",
+      "2026-12-16"
+    ],
+    "train_rows": 11694,
+    "test_rows": 2361
+  },
+  "courts": {
+    "model": {
+      "brier": 0.1771,
+      "auc": 0.7246
+    },
+    "baseline": {
+      "brier": 0.1938,
+      "auc": 0.7009
+    },
+    "oracle": {
+      "brier": 0.1715,
+      "auc": 0.7358
+    },
+    "tournament_weeks": {
+      "n": 558,
+      "actual_rate": 0.3154,
+      "model_mean_p": 0.3007,
+      "baseline_mean_p": 0.1615
+    }
+  },
+  "shared_sport": {
+    "n_test": 175,
+    "method": "past share",
+    "volleyball_share_train": 0.5721,
+    "volleyball_share_test": 0.5943,
+    "brier": 0.2416
+  },
+  "fitness": {
+    "model_mae": 3.2253,
+    "baseline_mae": 6.8133,
+    "oracle_mae": 2.1017,
+    "band80_coverage": 0.8417
+  },
+  "closed_rows_excluded": 828,
+  "leakage_note": "Features: facility, slot, weekday, weekend, calendar period, tournament flags. Date, outcomes and hidden truth are excluded."
+}
