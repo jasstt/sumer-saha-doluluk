@@ -84,3 +84,58 @@ def test_forecast_limits_hold():
 def test_answer_never_claims_booking():
     out = run_pipeline("15 Nisan 2027 saat 19:00'da halı saha boş mu?", engine, forecaster=fc, today=TODAY)
     assert "kapalı" in out.lower() and "booked.agu.edu.tr" in out
+
+
+# --- Hesap: kayıt, doğrulama, giriş ---
+from auth import UserStore, is_agu_email  # noqa: E402
+
+
+def _store(tmp_path):
+    return UserStore(f"sqlite:///{tmp_path / 'u.db'}")
+
+
+def test_only_agu_emails():
+    assert is_agu_email("Ali.Veli@agu.edu.tr") and is_agu_email("ali@ogr.agu.edu.tr")
+    assert not is_agu_email("ali@gmail.com") and not is_agu_email("ali@agu.edu.tr.evil.com")
+
+
+def test_register_verify_login(tmp_path):
+    us = _store(tmp_path)
+    assert us.register("ali@agu.edu.tr", "sifre1234")[0]
+    assert us.login("ali@agu.edu.tr", "sifre1234") == (False, "UNVERIFIED")
+    code, _ = us.issue_code("ali@agu.edu.tr", now=1000)
+    assert not us.verify("ali@agu.edu.tr", "000000" if code != "000000" else "111111", now=1001)[0]
+    assert us.verify("ali@agu.edu.tr", code, now=1002)[0]
+    assert us.login("ali@agu.edu.tr", "sifre1234")[0]
+    assert not us.register("ali@agu.edu.tr", "baska1234")[0]   # verified account can't be re-registered
+
+
+def test_password_not_stored_plain_and_weak_rejected(tmp_path):
+    us = _store(tmp_path)
+    assert not us.register("ayse@agu.edu.tr", "kisa1")[0]
+    assert not us.register("ayse@agu.edu.tr", "sadeceharf")[0]
+    us.register("ayse@agu.edu.tr", "guclu2026")
+    with us.engine.begin() as c:
+        from sqlalchemy import text
+        row = c.execute(text("SELECT pw_hash FROM users")).scalar()
+    assert "guclu2026" not in row and row.startswith("scrypt$")
+
+
+def test_code_expires_and_resend_cooldown(tmp_path):
+    us = _store(tmp_path)
+    us.register("can@agu.edu.tr", "sifre1234")
+    code, _ = us.issue_code("can@agu.edu.tr", now=1000)
+    assert us.issue_code("can@agu.edu.tr", now=1010)[0] is None        # 60 s cooldown
+    assert not us.verify("can@agu.edu.tr", code, now=1000 + 11 * 60)[0]  # expired after 10 min
+
+
+def test_login_lock_after_wrong_passwords(tmp_path):
+    us = _store(tmp_path)
+    us.register("ece@agu.edu.tr", "sifre1234")
+    code, _ = us.issue_code("ece@agu.edu.tr", now=1000)
+    us.verify("ece@agu.edu.tr", code, now=1001)
+    for _ in range(5):
+        assert not us.login("ece@agu.edu.tr", "yanlis123", now=2000)[0]
+    ok, msg = us.login("ece@agu.edu.tr", "sifre1234", now=2001)
+    assert not ok and "dakika" in msg
+    assert us.login("ece@agu.edu.tr", "sifre1234", now=2000 + 16 * 60)[0]

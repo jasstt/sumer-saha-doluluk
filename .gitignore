@@ -4,3 +4,4 @@ __pycache__/
 scripts/shot*.py
 .streamlit/secrets.toml
 .env
+users.db

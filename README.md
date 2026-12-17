@@ -25,6 +25,29 @@ Gemini kullanmak için `GEMINI_API_KEY` ortam değişkenini ya da `.streamlit/se
 
 GitHub Codespaces'te açınca `.devcontainer` ayarı uygulamayı kendiliğinden başlatır.
 
+## Hesap: kayıt, doğrulama, giriş
+
+Uygulamaya yalnızca **@agu.edu.tr** adresiyle kayıt olunur. Kayıttan sonra adrese 6 haneli doğrulama kodu gider; kod girilmeden giriş yapılamaz.
+
+- Şifre en az 8 karakter, harf ve rakam içermeli; veritabanında scrypt özeti olarak durur, düz metin saklanmaz.
+- Kod 10 dakika geçerli, 5 yanlış denemede iptal olur; aynı adrese dakikada 1, saatte en fazla 5 kod gider.
+- 5 yanlış şifreden sonra hesap 15 dakika kilitlenir.
+- Kullanıcı hesabını kenar çubuğundan silebilir (KVKK). Saklanan tek kişisel veri e-posta adresidir; sorular hesapla ilişkilendirilmez.
+
+### Kurulum (Streamlit Cloud → Settings → Secrets)
+
+```toml
+GEMINI_API_KEY = "..."           # isteğe bağlı
+DATABASE_URL   = "postgresql://postgres.PROJE:SIFRE@aws-0-BOLGE.pooler.supabase.com:5432/postgres"
+SMTP_USER      = "gonderen@gmail.com"
+SMTP_PASSWORD  = "16 haneli uygulama şifresi"
+AUTH_PEPPER    = "uzun rastgele bir metin"
+```
+
+- **DATABASE_URL:** supabase.com'da ücretsiz proje açın → **Connect** → **Session pooler** bağlantı adresi. Tablo ilk açılışta kendiliğinden oluşur. Verilmezse uygulama yerel `users.db` dosyasını kullanır (Streamlit Cloud'da yeniden başlatınca silinir).
+- **SMTP:** Gmail hesabında 2 adımlı doğrulamayı açın → Google Hesabı → Güvenlik → **Uygulama şifreleri** → 16 haneli şifre.
+- Yerelde mail ayarı olmadan denemek için `AUTH_DEV_SHOW_CODE=1` ortam değişkeni kodu ekranda gösterir. **Canlı uygulamada bunu açmayın.**
+
 ## Tesisler ve kurallar
 
 | Tesis | Seanslar | Not |
@@ -54,6 +77,6 @@ Test sonuçları `data/results.json` dosyasındadır. `site/` klasöründe aynı
 
 ## Güvenlik ve KVKK
 
-- Kullanıcıdan kişisel veri istenmez; arayüz soruya ad, numara veya sağlık bilgisi yazılmamasını hatırlatır.
+- Hesap için yalnızca AGÜ e-posta adresi saklanır; kayıtta aydınlatma metni onaylanır, hesap silinebilir. Arayüz soruya ad, numara veya sağlık bilgisi yazılmamasını hatırlatır.
 - API anahtarı koda yazılmaz.
 - Rezervasyon, iptal ve misafir izni gibi kararlar insanda kalır: asistan yalnızca bilgi verir ve yetkili kanala yönlendirir.

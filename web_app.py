@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from auth import UserStore, send_code_email
 from app import MODEL_CANDIDATES, create_gemini_client, load_forecaster, run_pipeline
 from occupancy import DISPLAY, FACILITY_MAP, FITNESS_CAPACITY, PERIOD_TR, summarize
 from rule_engine import SportsRuleEngine
@@ -19,13 +20,22 @@ st.set_page_config(
 )
 
 
-def get_api_key() -> str | None:
+def get_secret(name: str) -> str | None:
     try:
-        if "GEMINI_API_KEY" in st.secrets:
-            return st.secrets["GEMINI_API_KEY"]
+        if name in st.secrets:
+            return str(st.secrets[name])
     except Exception:
         pass
-    return os.getenv("GEMINI_API_KEY")
+    return os.getenv(name)
+
+
+def get_api_key() -> str | None:
+    return get_secret("GEMINI_API_KEY")
+
+
+@st.cache_resource
+def get_user_store() -> UserStore:
+    return UserStore(get_secret("DATABASE_URL"), pepper=get_secret("AUTH_PEPPER") or "")
 
 
 @st.cache_resource
@@ -49,7 +59,131 @@ st.caption(
     "Resmi rezervasyonlar için: [booked.agu.edu.tr](https://booked.agu.edu.tr)"
 )
 
+# ---------------- Hesap: kayıt, doğrulama, giriş ----------------
+users = get_user_store()
+KVKK_TEXT = (
+    "**Aydınlatma metni (KVKK):** Hesap için yalnızca AGÜ e-posta adresiniz saklanır; şifreniz geri çevrilemez "
+    "biçimde özetlenerek tutulur. Adresiniz yalnızca doğrulama kodu göndermek ve giriş için kullanılır, üçüncü "
+    "kişilerle paylaşılmaz ve yapay zekâ modeline gönderilmez. Sorularınız hesabınızla ilişkilendirilip kaydedilmez. "
+    "Hesabınızı istediğiniz an kenar çubuğundan silebilirsiniz."
+)
+
+
+def flash(kind: str, msg: str) -> None:
+    """Mesajı bir sonraki çizime taşır (st.rerun sonrası kaybolmasın)."""
+    st.session_state.setdefault("flash", []).append((kind, msg))
+
+
+def deliver_code(email: str, code: str) -> bool:
+    smtp_user, smtp_pw = get_secret("SMTP_USER"), get_secret("SMTP_PASSWORD")
+    if smtp_user and smtp_pw:
+        try:
+            send_code_email(email, code, smtp_user, smtp_pw)
+            flash("success", f"Doğrulama kodu {email} adresine gönderildi. Gereksiz (spam) klasörünü de kontrol edin.")
+            return True
+        except Exception:
+            flash("error", "Doğrulama maili gönderilemedi. Biraz sonra yeniden deneyin.")
+            return False
+    if get_secret("AUTH_DEV_SHOW_CODE") == "1":
+        flash("info", f"Geliştirici modu (mail ayarı yok): doğrulama kodu **{code}**")
+        return True
+    flash("error", "Mail gönderimi henüz ayarlanmadı (SMTP_USER / SMTP_PASSWORD). Yöneticiye haber verin.")
+    return False
+
+
+def start_verification(email: str) -> None:
+    code, err = users.issue_code(email)
+    if code is None:
+        flash("warning", err)
+    else:
+        deliver_code(email, code)
+    st.session_state["pending_verify"] = email
+
+
+def auth_screen() -> None:
+    for kind, msg in st.session_state.pop("flash", []):
+        getattr(st, kind)(msg)
+    pending = st.session_state.get("pending_verify")
+    if pending:
+        st.subheader("E-posta doğrulama")
+        st.write(f"**{pending}** adresine gönderilen 6 haneli kodu girin.")
+        with st.form("verify"):
+            code = st.text_input("Doğrulama kodu", max_chars=6, key="verify_code")
+            ok = st.form_submit_button("Doğrula", type="primary")
+        if ok:
+            good, err = users.verify(pending, code)
+            if good:
+                st.session_state.pop("pending_verify")
+                st.session_state["user_email"] = pending
+                st.rerun()
+            else:
+                st.error(err)
+        c1, c2 = st.columns(2)
+        if c1.button("Kodu yeniden gönder"):
+            start_verification(pending)
+            st.rerun()
+        if c2.button("Geri dön"):
+            st.session_state.pop("pending_verify")
+            st.rerun()
+        return
+
+    tab_in, tab_up = st.tabs(["Giriş yap", "Kayıt ol"])
+    with tab_in:
+        with st.form("login"):
+            email = st.text_input("AGÜ e-posta", placeholder="ad.soyad@agu.edu.tr", key="login_email")
+            pw = st.text_input("Şifre", type="password", key="login_pw")
+            ok = st.form_submit_button("Giriş yap", type="primary")
+        if ok:
+            good, err = users.login(email, pw)
+            if good:
+                st.session_state["user_email"] = email.strip().lower()
+                st.rerun()
+            elif err == "UNVERIFIED":
+                flash("warning", "Hesabınız henüz doğrulanmamış. Doğrulama kodu gönderiliyor.")
+                start_verification(email.strip().lower())
+                st.rerun()
+            else:
+                st.error(err)
+    with tab_up:
+        with st.form("register"):
+            email = st.text_input("AGÜ e-posta", placeholder="ad.soyad@agu.edu.tr", key="reg_email")
+            pw = st.text_input("Şifre (en az 8 karakter, harf ve rakam)", type="password", key="reg_pw")
+            pw2 = st.text_input("Şifre (tekrar)", type="password", key="reg_pw2")
+            st.markdown(KVKK_TEXT)
+            consent = st.checkbox("Aydınlatma metnini okudum, kabul ediyorum.", key="reg_consent")
+            ok = st.form_submit_button("Kayıt ol", type="primary")
+        if ok:
+            if not consent:
+                st.error("Devam etmek için aydınlatma metnini kabul edin.")
+            elif pw != pw2:
+                st.error("Şifreler aynı değil.")
+            else:
+                good, err = users.register(email, pw)
+                if good:
+                    start_verification(email.strip().lower())
+                    st.rerun()
+                else:
+                    st.error(err)
+
+
+if "user_email" not in st.session_state:
+    auth_screen()
+    st.stop()
+
 with st.sidebar:
+    st.caption(f"Giriş: **{st.session_state['user_email']}**")
+    if st.button("Çıkış yap", width="stretch"):
+        for k in ("user_email", "messages"):
+            st.session_state.pop(k, None)
+        st.rerun()
+    with st.expander("Hesabımı sil"):
+        sure = st.checkbox("Hesabımın ve e-posta adresimin kalıcı olarak silinmesini istiyorum.", key="del_ok")
+        if st.button("Hesabı sil", disabled=not sure, type="primary"):
+            users.delete(st.session_state["user_email"])
+            for k in ("user_email", "messages"):
+                st.session_state.pop(k, None)
+            st.rerun()
+    st.divider()
     st.subheader("Sistem Durumu")
     if client:
         st.success(f"Gemini API Aktif ({MODEL_CANDIDATES[0]})")
