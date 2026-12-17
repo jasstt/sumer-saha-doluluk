@@ -1,3 +1,6 @@
 __pycache__/
+.pytest_cache/
 *.png
 scripts/shot*.py
+.streamlit/secrets.toml
+.env

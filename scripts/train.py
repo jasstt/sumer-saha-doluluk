@@ -114,6 +114,15 @@ fut.loc[fm, "mean"] = cap(reg.predict(enc(fut[fm])))
 fut.loc[fm, "lo"] = cap(qlo.predict(enc(fut[fm])))
 fut.loc[fm, "hi"] = cap(qhi.predict(enc(fut[fm])))
 
+# tidy forecast table for the app (one row per date, facility, slot)
+fc = fut[["date", "dow", "period", "facility", "slot", "closed", "tournament"]].copy()
+fc["p_booked"] = fut["p"].round(3)
+fc["p_volleyball"] = fut["pv"].round(3)
+fc["exp_count"] = fut["mean"].round(1)
+fc["count_lo"] = fut["lo"].round(1)
+fc["count_hi"] = fut["hi"].round(1)
+fc.to_csv(os.path.join(ROOT, "data", "forecast.csv"), index=False)
+
 dates = sorted(fut.date.unique())
 days = []
 for d in dates:

@@ -1,0 +1,220 @@
+{
+  "metadata": {
+    "institution": "Abdullah Gül University (AGU)",
+    "campus": "Sümer Campus",
+    "official_portal_url": "https://booked.agu.edu.tr",
+    "official_email": "spor@agu.edu.tr",
+    "booking_form_name": "New Reservation (Yeni Rezervasyon)",
+    "booking_form_fields": [
+      "Title",
+      "Resource",
+      "Start/End time",
+      "Equipment",
+      "Description"
+    ],
+    "advisory_disclaimer": "Bu sistem yalnızca bilgilendirme ve kural doğrulama amaçlıdır; resmi saha/tesis rezervasyonları kullanıcı tarafından doğrudan booked.agu.edu.tr üzerinden yapılmalıdır.",
+    "source_document": "AGU Sümer Campus Sports Facilities Usage and Reservation Rules"
+  },
+  "facilities": {
+    "fitness_center": {
+      "display_name": "Fitness Sports Center (Spor Merkezi)",
+      "location": "Sümer Campus (Main Area)",
+      "reservation_required": true,
+      "session_duration_minutes": 90,
+      "allowed_start_times": [
+        "10:00",
+        "11:30",
+        "13:00",
+        "14:30",
+        "16:00",
+        "17:30"
+      ],
+      "final_session_end_time": "19:00",
+      "indoor_hall_rules_apply": true,
+      "mandatory_requirements": {
+        "galoshes_required": {
+          "value": true,
+          "article": "Article 1"
+        },
+        "agu_id_card_required": {
+          "value": true,
+          "article": "Article 2"
+        },
+        "clean_indoor_shoes_required": {
+          "value": true,
+          "article": "Article 3, 4, 15"
+        },
+        "sweat_towel_required": {
+          "value": true,
+          "article": "Article 13, 14"
+        },
+        "health_report_required": {
+          "value": true,
+          "article": "Article 23"
+        }
+      },
+      "prohibited_items": {
+        "items": [
+          "terlik",
+          "atlet",
+          "islak_kiyafet",
+          "disarida_giyilmis_ayakkabi",
+          "su_disinda_yiyecek_icecek"
+        ],
+        "article": "Article 3, 6, 15"
+      }
+    },
+    "football_pitch": {
+      "display_name": "Football Pitch (Halı Saha - Ana Alan)",
+      "location": "Sümer Campus (Main Area)",
+      "reservation_required": true,
+      "session_duration_minutes": 90,
+      "allowed_start_times": [
+        "08:30",
+        "10:00",
+        "11:30",
+        "13:00",
+        "14:30",
+        "16:00",
+        "17:30",
+        "19:00",
+        "20:30"
+      ],
+      "final_session_end_time": "22:00",
+      "indoor_hall_rules_apply": false
+    },
+    "multi_purpose_court": {
+      "display_name": "Multi-Purpose Basketball-Volleyball-Tennis Court",
+      "location": "Sümer Campus (Main Area)",
+      "reservation_required": true,
+      "session_duration_minutes": 90,
+      "allowed_start_times": [
+        "08:30",
+        "10:00",
+        "11:30",
+        "13:00",
+        "14:30",
+        "16:00",
+        "17:30",
+        "19:00",
+        "20:30"
+      ],
+      "final_session_end_time": "22:00",
+      "indoor_hall_rules_apply": false
+    },
+    "badminton_area": {
+      "display_name": "Badminton Play Area",
+      "location": "Main Service Building (Common Area)",
+      "reservation_required": false,
+      "session_duration_minutes": null,
+      "allowed_start_times": null,
+      "indoor_hall_rules_apply": true
+    },
+    "billiards": {
+      "display_name": "Billiards Tables (2 Tables)",
+      "location": "Main Service Building & Common Areas",
+      "reservation_required": false,
+      "session_duration_minutes": null,
+      "allowed_start_times": null,
+      "indoor_hall_rules_apply": false
+    },
+    "table_tennis": {
+      "display_name": "Table Tennis Tables (5 Indoor / Outdoor)",
+      "location": "Common Areas & Student Dormitories",
+      "reservation_required": false,
+      "session_duration_minutes": null,
+      "allowed_start_times": null,
+      "indoor_hall_rules_apply": false
+    },
+    "dorm_basketball_court": {
+      "display_name": "Dormitory Basketball Court",
+      "location": "Student Dormitories",
+      "reservation_required": true,
+      "session_duration_minutes": 90,
+      "allowed_start_times": [
+        "08:30",
+        "10:00",
+        "11:30",
+        "13:00",
+        "14:30",
+        "16:00",
+        "17:30",
+        "19:00",
+        "20:30"
+      ],
+      "final_session_end_time": "22:00",
+      "indoor_hall_rules_apply": false
+    },
+    "dorm_tennis_court": {
+      "display_name": "Dormitory Tennis Court",
+      "location": "Student Dormitories",
+      "reservation_required": true,
+      "session_duration_minutes": 90,
+      "allowed_start_times": [
+        "08:30",
+        "10:00",
+        "11:30",
+        "13:00",
+        "14:30",
+        "16:00",
+        "17:30",
+        "19:00",
+        "20:30"
+      ],
+      "final_session_end_time": "22:00",
+      "indoor_hall_rules_apply": false
+    },
+    "dorm_football_pitch": {
+      "display_name": "Dormitory Outdoor Football Pitch",
+      "location": "Student Dormitories",
+      "reservation_required": true,
+      "session_duration_minutes": 90,
+      "allowed_start_times": [
+        "08:30",
+        "10:00",
+        "11:30",
+        "13:00",
+        "14:30",
+        "16:00",
+        "17:30",
+        "19:00",
+        "20:30"
+      ],
+      "final_session_end_time": "22:00",
+      "indoor_hall_rules_apply": false
+    }
+  },
+  "escalation_rules": {
+    "off_campus_guests": {
+      "article": "Section 4 (Out-of-Scope) & Article 2",
+      "message": "Mevcut resmi yönergede kampüs dışı misafir kotası veya izni için sayısal bir sınır belirtilmemiştir (Kural 2 yalnızca kimliksiz AGÜ mensuplarının salona alınmayacağını belirtir). Misafir izinleri ve kotaları için spor@agu.edu.tr adresine yazmalı veya Spor Merkezi resepsiyonuna danışmalısınız."
+    },
+    "outdoor_time_slots": {
+      "article": "Section 4 (Out-of-Scope)",
+      "message": "Bu alan için sabit saat aralığı tanımlanmamıştır. Güncel takvim için booked.agu.edu.tr üzerindeki ilgili kaynak takvimini kontrol etmeli veya spor@agu.edu.tr ile iletişime geçmelisiniz."
+    },
+    "cancellation_windows": {
+      "article": "Section 4 (Out-of-Scope)",
+      "message": "Rezervasyon iptal süreleri resmi belgede belirtilmemiştir. Güncel iptal kuralları için booked.agu.edu.tr takvimini kontrol etmeli veya spor@agu.edu.tr adresine danışmalısınız."
+    }
+  },
+  "tournament_closures": {
+    "article": "Turnuva Dönemi (Ekim & Nisan)",
+    "source": "Spor birimi turnuva takvimi (ekip bilgisi)",
+    "months": [
+      10,
+      4
+    ],
+    "closed_start_times": [
+      "17:30",
+      "19:00",
+      "20:30"
+    ],
+    "facilities": [
+      "football_pitch",
+      "multi_purpose_court",
+      "dorm_tennis_court"
+    ],
+    "message": "Ekim ve Nisan aylarında turnuva maçları oynandığı için sahaların 17:30, 19:00 ve 20:30 seansları rezervasyona kapalıdır. Bu aylarda daha erken bir seans seçebilirsiniz."
+  }
+}
